@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>E-commerce Catalog</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f3f4f6;
+      padding: 30px;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: auto;
+    }
+
+    h1, h2 {
+      text-align: center;
+    }
+
+    .box {
+      background: #fff;
+      padding: 20px;
+      border-radius: 10px;
+      margin-bottom: 25px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    input, textarea, button {
+      padding: 8px;
+      margin: 5px 0;
+      width: 100%;
+      font-size: 16px;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 6px;
+    }
+
+    .add {
+      background: #28a745;
+      color: white;
+    }
+
+    .stock-btn {
+      background: #007bff;
+      color: white;
+      margin: 3px;
+      padding: 6px 10px;
+    }
+
+    .variant, .review {
+      border: 1px solid #ddd;
+      padding: 10px;
+      border-radius: 6px;
+      margin-top: 10px;
+    }
+
+    .rating {
+      font-weight: bold;
+      color: #ff9800;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+
+  <h1>E-commerce Product Catalog</h1>
+
+  <!-- PRODUCT INFO -->
+  <div class="box">
+    <h2 id="productName">Premium Headphones</h2>
+    <p><strong>Category:</strong> Electronics</p>
+    <p><strong>Average Rating:</strong> <span id="avgRating">0</span></p>
+  </div>
+
+  <!-- ADD VARIANT -->
+  <div class="box">
+    <h2>Add Variant</h2>
+    <input id="sku" placeholder="SKU">
+    <input id="color" placeholder="Color">
+    <input id="price" type="number" placeholder="Price">
+    <input id="stock" type="number" placeholder="Stock">
+    <button class="add" onclick="addVariant()">Add Variant</button>
+  </div>
+
+  <!-- VARIANTS -->
+  <div class="box">
+    <h2>Variants</h2>
+    <div id="variantList"></div>
+  </div>
+
+  <!-- ADD REVIEW -->
+  <div class="box">
+    <h2>Add Review</h2>
+    <input id="userId" placeholder="User ID">
+    <input id="rating" type="number" min="1" max="5" placeholder="Rating (1-5)">
+    <textarea id="comment" placeholder="Comment"></textarea>
+    <button class="add" onclick="addReview()">Add Review</button>
+  </div>
+
+  <!-- REVIEWS -->
+  <div class="box">
+    <h2>Reviews</h2>
+    <div id="reviewList"></div>
+  </div>
+
+</div>
+
+<script>
+  const product = {
+    name: "Premium Headphones",
+    category: "Electronics",
+    variants: [
+      { sku: "HP-BL-001", color: "Black", price: 199.99, stock: 15 },
+      { sku: "HP-WH-001", color: "White", price: 209.99, stock: 8 }
+    ],
+    reviews: []
+  };
+
+  function renderVariants() {
+    const list = document.getElementById("variantList");
+    list.innerHTML = "";
+
+    product.variants.forEach((v, i) => {
+      list.innerHTML += `
+        <div class="variant">
+          <p><strong>SKU:</strong> ${v.sku}</p>
+          <p>Color: ${v.color}</p>
+          <p>Price: $${v.price}</p>
+          <p>Stock: ${v.stock}</p>
+          <button class="stock-btn" onclick="updateStock(${i}, 1)">+ Stock</button>
+          <button class="stock-btn" onclick="updateStock(${i}, -1)">- Stock</button>
+        </div>
+      `;
+    });
+  }
+
+  function updateStock(index, value) {
+    if (product.variants[index].stock + value >= 0) {
+      product.variants[index].stock += value;
+      renderVariants();
+    }
+  }
+
+  function addVariant() {
+    product.variants.push({
+      sku: sku.value,
+      color: color.value,
+      price: Number(price.value),
+      stock: Number(stock.value)
+    });
+
+    sku.value = color.value = price.value = stock.value = "";
+    renderVariants();
+  }
+
+  function addReview() {
+    product.reviews.push({
+      userId: userId.value,
+      rating: Number(rating.value),
+      comment: comment.value
+    });
+
+    userId.value = rating.value = comment.value = "";
+    renderReviews();
+    calculateAvgRating();
+  }
+
+  function renderReviews() {
+    const list = document.getElementById("reviewList");
+    list.innerHTML = "";
+
+    product.reviews.forEach(r => {
+      list.innerHTML += `
+        <div class="review">
+          <p>User: ${r.userId}</p>
+          <p class="rating">Rating: ${r.rating}</p>
+          <p>${r.comment}</p>
+        </div>
+      `;
+    });
+  }
+
+  function calculateAvgRating() {
+    const avg =
+      product.reviews.reduce((sum, r) => sum + r.rating, 0) /
+      product.reviews.length || 0;
+
+    document.getElementById("avgRating").innerText = avg.toFixed(1);
+  }
+
+  renderVariants();
+</script>
+
+</body>
+</html>
